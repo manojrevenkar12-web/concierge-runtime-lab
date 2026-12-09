@@ -65,7 +65,7 @@ intervals over employees, paired on the same requests.
    {{large_p95}} against {{rt_p95}}. The small model alone resolves {{small_res}}.
 7. **Thompson sampling did not pay for itself here** (at the $0.25 the router values a resolved request at). A Thompson-sampling router over observable rewards (checks
    passed, not flagged, on time, a large-model judge on a risk-weighted sample) resolved {{th_res}} at
-   {{th_cpr}} per resolved request; the difference from the cascade is {{th_res_diff}}. After a provider
+   {{th_cpr}} per resolved request; compared with it, the cascade resolved {{th_res_diff}}, at {{th_cost_share}} of its cost. After a provider
    update degraded the {{drift_tier}} tier on day {{drift_day}}, it got analytics right {{th_after_drift}}
    of the time against {{rt_after_drift}} for the cascade. Silent program bugs pass every check, so the
    only signals that see them are a person's flag and the judge, and they are slow.

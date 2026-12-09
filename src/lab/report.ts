@@ -160,6 +160,7 @@ export function renderReadme(): void {
     th_res: pct(d("thompson").resolution),
     th_cpr: usd(d("thompson").costPerResolved),
     th_res_diff: ivl(cmp("thompson")?.resolutionDiff, (x) => `${(100 * x).toFixed(2)} points`),
+    th_cost_share: cmp("thompson") ? pct(cmp("thompson")!.costPerResolvedRatio.point, 0) : "n/a",
     th_after_drift: pct(d("thompson").analyticsAccuracyAfterDrift, 0),
     rt_after_drift: pct(rt.analyticsAccuracyAfterDrift, 0),
     drift_tier: primary.driftTier,

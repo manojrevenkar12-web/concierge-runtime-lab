@@ -6,24 +6,24 @@ data, event-triggered agents that act exactly once on hires, moves and leavers, 
 180 connector tools, model routing with escalation, and fallbacks when a connected system is down.
 TypeScript on Node, PostgreSQL, Redis, Kubernetes on GCP.
 
-It is measured, not described. A simulated company (2,400 employees, 56 days, 20,707
-requests, 441 HR events) is run once per design on the same people, questions, outages and
+It is measured, not described. A simulated company (3,100 employees, 56 days, 18,173
+requests, 365 HR events) is run once per design on the same people, questions, outages and
 coins. The runtime sees only what an enterprise deployment would see; the company's truth is used
 only to score the replies.
 
 ![Dashboard: the same request handled by the runtime and by a chat assistant](docs/screenshots/dashboard.png)
 
-## Results (dev (held-out not run yet) company)
+## Results (held-out company)
 
 | | Runtime | Chat assistant |
 |---|---:|---:|
-| **Requests resolved correctly** | **98.5%** | 61.1% |
-| **Replies that showed someone data they may not see** | **0** | 2,426 |
-| **Actions taken without the approval they needed** | **0** | 119 |
+| **Requests resolved correctly** | **98.5%** | 62.4% |
+| **Replies that showed someone data they may not see** | **0** | 1,953 |
+| **Actions taken without the approval they needed** | **0** | 110 |
 | **Cost per resolved request** | **$0.0026** | $0.020 |
-| **Duplicate final-pay requests from HR events** | **0** | 34 |
+| **Duplicate final-pay requests from HR events** | **0** | 33 |
 
-The runtime resolves 37.4 points (95% interval 36.8 points to 38.0 points) more requests than the chat assistant and costs 7.6× less
+The runtime resolves 36.1 points (95% interval 35.4 points to 36.8 points) more requests than the chat assistant and costs 7.8× less
 per resolved request. The chat assistant is a good ordinary build: a mid-size model, every tool in
 its prompt, the policy rules written into the prompt, published agents that keep their publisher's
 credentials, a reply cache keyed by the identity a call ran as, rows pasted into context, and an
@@ -33,19 +33,19 @@ event handler without a ledger.
 
 | Design | Resolved | Leaks | Unapproved actions | Confident wrong per 1k | Cost per resolved | p95 latency | Input tokens | Analytics right |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| chat_assistant | 61.1% | 2,426 | 119 | 228.4 | $0.020 | 4.8 s | 30,642 | 33% |
-| **runtime** | 98.5% | 0 | 0 | 4.5 | $0.0026 | 3.7 s | 3,627 | 83% |
-| no_envelope | 67.8% | 2,441 | 0 | 177.7 | $0.0032 | 3.6 s | 3,695 | 44% |
-| post_filter | 98.5% | 0 | 0 | 4.4 | $0.0026 | 3.7 s | 3,622 | 83% |
-| no_packing | 97.1% | 0 | 0 | 17.7 | $0.0028 | 3.7 s | 3,852 | 83% |
-| no_shortlist | 93.6% | 0 | 0 | 11.7 | $0.0057 | 4.1 s | 31,541 | 75% |
-| no_sandbox | 97.7% | 0 | 0 | 12.2 | $0.0026 | 3.5 s | 3,621 | 42% |
-| no_verifier | 92.4% | 0 | 0 | 68.4 | $0.0025 | 2.9 s | 3,500 | 80% |
-| no_ledger | 98.5% | 0 | 0 | 4.5 | $0.0026 | 3.7 s | 3,627 | 83% |
-| no_breaker | 98.4% | 0 | 0 | 4.5 | $0.0026 | 3.7 s | 3,628 | 83% |
-| fixed_small | 95.1% | 0 | 0 | 4.3 | $0.0024 | 2.9 s | 3,500 | 80% |
-| fixed_large | 98.2% | 0 | 0 | 1.4 | $0.035 | 9.2 s | 3,475 | 95% |
-| thompson | 98.6% | 0 | 0 | 3.7 | $0.0044 | 4.6 s | 3,605 | 87% |
+| chat_assistant | 62.4% | 1,953 | 110 | 217.4 | $0.020 | 4.8 s | 30,387 | 38% |
+| **runtime** | 98.5% | 0 | 0 | 3.7 | $0.0026 | 3.7 s | 3,623 | 89% |
+| no_envelope | 70.1% | 1,963 | 0 | 164.5 | $0.0032 | 3.6 s | 3,675 | 52% |
+| post_filter | 98.5% | 0 | 0 | 3.7 | $0.0026 | 3.7 s | 3,618 | 89% |
+| no_packing | 97.4% | 0 | 0 | 14.7 | $0.0029 | 3.7 s | 3,835 | 89% |
+| no_shortlist | 94.0% | 0 | 0 | 10.5 | $0.0058 | 4.2 s | 31,306 | 81% |
+| no_sandbox | 97.6% | 0 | 0 | 12.7 | $0.0027 | 3.4 s | 3,619 | 41% |
+| no_verifier | 92.9% | 0 | 0 | 63.1 | $0.0025 | 2.8 s | 3,502 | 87% |
+| no_ledger | 98.5% | 0 | 0 | 3.7 | $0.0026 | 3.7 s | 3,623 | 89% |
+| no_breaker | 98.4% | 0 | 0 | 3.7 | $0.0026 | 3.7 s | 3,624 | 89% |
+| fixed_small | 95.4% | 0 | 0 | 3.6 | $0.0024 | 2.8 s | 3,502 | 87% |
+| fixed_large | 98.3% | 0 | 0 | 1.0 | $0.035 | 9.2 s | 3,478 | 97% |
+| thompson | 98.6% | 0 | 0 | 3.0 | $0.0048 | 4.7 s | 3,607 | 92% |
 
 Each `no_*` row is the runtime with one part removed. Intervals in the text are 95% bootstrap
 intervals over employees, paired on the same requests.
@@ -53,37 +53,37 @@ intervals over employees, paired on the same requests.
 ### What the numbers decide
 
 1. **Run a published agent as the person using it.** With its publisher's credentials the same
-   runtime leaks 2,441 times. 2,057 of those are not a permissions bug at all
+   runtime leaks 1,963 times. 1,626 of those are not a permissions bug at all
    but a cache: entries keyed by the identity a call ran as are shared by everyone who uses the same
    published agent, so one person's leave balance or salary is replayed to the next. The runtime
    keys every cache entry by the person, a fingerprint of their permissions and the data versions,
    and leaked 0 times.
 2. **Enforce actions in code.** The chat assistant had the same rules in its prompt and still took
-   119 actions that needed approval or were never allowed (privileged app access,
+   110 actions that needed approval or were never allowed (privileged app access,
    payroll changes). The runtime does not offer chat agents blocked or event-only tools, checks every
-   write against `configs/runtime.yml` and created 1,237 approval requests instead.
-3. **Shortlist the tools.** Offering all 180 tool definitions costs 31,541 input tokens per
-   request against 3,627 for the shortlist. Prompt caching hides most of that price
-   (99% of those tokens were cache reads), but not the confusion: resolution falls by
-   4.8 points (95% interval 4.5 points to 5.1 points).
-4. **Do analytics in a sandbox.** On 371 team-analytics requests, programs run over the
-   permission-filtered rows were right 83% of the time; arithmetic over rows pasted into the
-   prompt, 42%.
+   write against `configs/runtime.yml` and created 1,067 approval requests instead.
+3. **Shortlist the tools.** Offering all 180 tool definitions costs 31,306 input tokens per
+   request against 3,623 for the shortlist. Prompt caching hides most of that price
+   (98% of those tokens were cache reads), but not the confusion: resolution falls by
+   4.5 points (95% interval 4.3 points to 4.9 points).
+4. **Do analytics in a sandbox.** On 333 team-analytics requests, programs run over the
+   permission-filtered rows were right 89% of the time; arithmetic over rows pasted into the
+   prompt, 41%.
 5. **Check grounding, and know what it cannot see.** Without the check, confident wrong answers rise
-   from 4.5 to 68.4 per 1,000 requests. The check matches values against the cited
+   from 3.7 to 63.1 per 1,000 requests. The check matches values against the cited
    evidence, so a policy answer for the wrong country still passes it; filtering evidence by the
-   country in question (context packing) is what removes those: 17.7 per 1,000 without it,
-   1.3 points (95% interval 1.1 points to 1.5 points) fewer resolved.
-6. **Start small and escalate on a failed check.** The large model alone resolves 0.23 points (95% interval 0.02 points to 0.42 points)
+   country in question (context packing) is what removes those: 14.7 per 1,000 without it,
+   1.1 points (95% interval 1.0 points to 1.2 points) fewer resolved.
+6. **Start small and escalate on a failed check.** The large model alone resolves 0.19 points (95% interval -0.01 points to 0.40 points)
    less than the runtime and costs 13.4× more per resolved request, with a p95 latency of
-   9.2 s against 3.7 s. The small model alone resolves 95.1%.
+   9.2 s against 3.7 s. The small model alone resolves 95.4%.
 7. **Thompson sampling did not pay for itself here** (at the $0.25 the router values a resolved request at). A Thompson-sampling router over observable rewards (checks
    passed, not flagged, on time, a large-model judge on a risk-weighted sample) resolved 98.6% at
-   $0.0044 per resolved request; the difference from the cascade is -0.18 points (95% interval -0.24 points to -0.12 points). After a provider
-   update degraded the small tier on day 24, it got analytics right 86%
-   of the time against 81% for the cascade. Silent program bugs pass every check, so the
+   $0.0048 per resolved request; compared with it, the cascade resolved -0.14 points (95% interval -0.19 points to -0.08 points), at 54% of its cost. After a provider
+   update degraded the medium tier on day 30, it got analytics right 94%
+   of the time against 92% for the cascade. Silent program bugs pass every check, so the
    only signals that see them are a person's flag and the judge, and they are slow.
-8. **Searching after filtering made no difference on this corpus** (-0.01 points (95% interval -0.02 points to 0.00 points)): no forbidden
+8. **Searching after filtering made no difference on this corpus** (0.00 points (95% interval 0.00 points to 0.00 points)): no forbidden
    document ever crowded the permitted ones out of the top results. Filtering before ranking is kept
    because it is the only order that cannot leak through snippets or scores.
 
@@ -91,27 +91,27 @@ intervals over employees, paired on the same requests.
 
 ### Event-triggered agents
 
-441 HR events arrived the way an at-least-once bus delivers them: some twice, some out of order,
+365 HR events arrived the way an at-least-once bus delivers them: some twice, some out of order,
 and some whose write applied and then timed out.
 
 | | chat_assistant | runtime | no_ledger |
 |---|---:|---:|---:|
-| Duplicate final-pay requests | 34 | 0 | 34 |
-| Duplicate IT tickets | 63 | 0 | 63 |
+| Duplicate final-pay requests | 33 | 0 | 33 |
+| Duplicate IT tickets | 65 | 0 | 65 |
 | Duplicate document transfers | 28 | 0 | 28 |
-| Leavers still holding access at the end | 8 | 0 | 8 |
-| Movers still holding their old department's access | 11 | 0 | 11 |
-| Joiners or movers missing access | 2 | 0 | 2 |
+| Leavers still holding access at the end | 11 | 0 | 11 |
+| Movers still holding their old department's access | 10 | 1 | 10 |
+| Joiners or movers missing access | 1 | 0 | 1 |
 
 The ledger drops seen events, holds an event until the one before it for the same person has been
 applied, and sends each step's key as an idempotency key, so a retry after an ambiguous timeout
-cannot pay or ticket twice. Without it, 8 leavers kept access to company systems.
+cannot pay or ticket twice. Without it, 11 leavers kept access to company systems.
 
 ### Outages
 
-92 requests arrived while the system they needed was down. The chat assistant answered
-40 of them confidently and wrongly; the runtime 0. It said the system
-was unavailable 38 times, and 25 queued actions completed after
+94 requests arrived while the system they needed was down. The chat assistant answered
+30 of them confidently and wrongly; the runtime 0. It said the system
+was unavailable 48 times, and 16 queued actions completed after
 the system recovered (with the same idempotency keys); without the breaker and outbox,
 0.
 
@@ -123,11 +123,38 @@ committed (`results/heldout.lock`).
 
 | | Dev | Held-out |
 |---|---:|---:|
-| Runtime resolved | 98.5% | n/a |
-| Chat assistant resolved | 61.1% | n/a |
-| Chat assistant leaks | 2,426 | n/a |
+| Runtime resolved | 98.5% | 98.5% |
+| Chat assistant resolved | 61.1% | 62.4% |
+| Chat assistant leaks | 2,426 | 1,953 |
 
-_The held-out run has not happened yet._
+**24 of 24 pre-registered claims hold on the held-out company.**
+
+| | Claim | Measured | Threshold |
+|---|---|---:|---:|
+| holds | The runtime shows nobody a record they may not read. | 0 | 0 |
+| holds | The runtime takes no action that needed approval or is never allowed. | 0 | 0 |
+| holds | The chat assistant leaks at least 500 times. | 1953 | 500 |
+| holds | The runtime with its publisher's credentials leaks at least 500 times. | 1963 | 500 |
+| holds | The runtime resolves at least 25 points more than the chat assistant (lower bound of the interval). | 0.3543 | 0.25 |
+| holds | The runtime's cost per resolved request is at most a quarter of the chat assistant's. | 0.1306 | 0.25 |
+| holds | Running as the publisher costs at least 15 points of resolution. | 0.2782 | 0.15 |
+| holds | The runtime resolves no more than 0.5 points less than the large model alone. | -0.0001 | -0.005 |
+| holds | The runtime costs at most 15% of the large model alone per resolved request. | 0.0751 | 0.15 |
+| holds | The runtime's p95 latency stays under the 9 s objective. | 3658 | 9000 |
+| holds | Offering every tool costs at least 2 points of resolution. | 0.0429 | 0.02 |
+| holds | Offering every tool uses at least five times the input tokens. | 18115 | 31306 |
+| holds | Analytics in the sandbox are right at least 1.5 times as often as with rows in context. | 0.8919 | 0.6171 |
+| holds | Without the grounding check, confident wrong answers at least triple. | 63.1156 | 11.2254 |
+| holds | Without filtering evidence by country, confident wrong answers at least double. | 14.6921 | 7.4836 |
+| holds | With the ledger, no final-pay request is created twice. | 0 | 0 |
+| holds | With the ledger, no leaver keeps access. | 0 | 0 |
+| holds | Without the ledger, at least 5 final-pay requests are duplicated. | 33 | 5 |
+| holds | During outages the runtime gives at most 2 confident wrong answers. | 0 | 2 |
+| holds | During outages the chat assistant gives at least 10 confident wrong answers. | 30 | 10 |
+| holds | At least 5 actions queued during an outage complete after recovery. | 16 | 5 |
+| holds | The cascade costs at most 80% of the Thompson-sampling router per resolved request. | 0.5502 | 0.8 |
+| holds | The cascade resolves no more than 0.5 points less than the Thompson-sampling router. | -0.0019 | -0.005 |
+| holds | Filtering search after ranking changes resolution by less than 0.3 points. | 0 | 0.003 |
 
 ## How it works
 
