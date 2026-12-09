@@ -1,0 +1,14 @@
+node_modules/
+dist/
+web/dist/
+coverage/
+.env
+*.log
+.DS_Store
+results/dev/
+results/scratch/
+web/test-results/
+web/playwright-report/
+scratch/
+results/dev-sample.json
+results/claims-dev.json

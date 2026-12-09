@@ -1,0 +1,85 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CRL_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      CRL_TEST_REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter crl-web test
+      - run: pnpm --filter crl-web build
+
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Re-run the dev study and compare with the committed results
+        run: |
+          cp results/dev.json /tmp/dev-committed.json
+          pnpm crl dev
+          npx tsx tools/compare-results.ts /tmp/dev-committed.json results/dev.json
+      - name: Held-out claims still evaluate to the committed verdicts
+        run: |
+          if [ -f results/heldout.json ]; then
+            cp results/claims-heldout.json /tmp/claims-committed.json
+            pnpm crl claims
+            diff <(jq -c '[.[] | {id, holds}]' /tmp/claims-committed.json) <(jq -c '[.[] | {id, holds}]' results/claims-heldout.json)
+          fi
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t concierge-runtime .
+      - name: Start the service and call it
+        run: |
+          docker run -d --name crl -p 8080:8080 concierge-runtime
+          for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 2; done
+          curl -fs -X POST localhost:8080/v1/messages -H 'authorization: Bearer demo:W00002' -H 'content-type: application/json' -d '{"text":"How many vacation days do I have left?"}' | tee /tmp/reply.json
+          jq -e '.kind == "answer"' /tmp/reply.json
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: infra/terraform }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -diff -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate

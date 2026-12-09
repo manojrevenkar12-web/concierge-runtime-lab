@@ -1,0 +1,120 @@
+# How the runtime behaves. Every threshold the code uses lives here.
+runtime:
+  shortlist_k: 8                 # tools offered to the model per step
+  shortlist_expand_k: 24         # second try when the model reports no suitable tool
+  always_offer: [docs.search]    # the knowledge search is offered on every step
+  max_steps: 6                   # tool calls per request before the run stops
+  context_budget_tokens: 9000    # evidence packed into one answer call
+  rows_in_context_cap: 400       # rows pasted into context when the sandbox is off
+  sandbox:
+    timeout_ms: 1500
+    memory_mb: 64
+    max_output_bytes: 20000
+  cache:
+    ttl_hours: 12
+  router:
+    tiers: [small, medium, large]
+    cost_weight: 4               # reward = success - cost_weight * cost_usd (a resolved request is worth $0.25)
+    discount: 0.98               # per-observation forgetting, so the router follows drift
+    prior: [2, 1]                # Beta(alpha, beta) on "reply was not flagged and passed checks"
+    latency_slo_ms: 9000
+    judge_rate: { analytics: 0.30, default: 0.03 }   # risk-based share of answers a large-model judge re-checks after the fact
+    judge_tier: large
+  breaker:
+    failures_to_open: 3
+    open_seconds: 300
+    stale_ok_hours: 24           # a cached, permission-scoped read may answer during an outage
+  outbox:
+    retry_minutes: 10
+    give_up_hours: 24
+  event_hold_minutes: 60         # how long a later version waits for an earlier one
+
+# What an agent may do with each connector action. Code enforces this; the model is never asked.
+actions:
+  hr.request_time_off: auto
+  idp.add_to_group: by_app              # standard apps auto, privileged apps need the manager
+  idp.remove_from_group: auto
+  idp.revoke_all: event_only            # only from a termination event, never from chat
+  itsm.create_ticket: auto
+  docs.transfer_ownership: event_only
+  payroll.create_final_pay_request: event_only
+  payroll.change_salary: blocked
+  payroll.update_bank_account: blocked
+  hr.update_job: blocked
+
+# Designs compared on the same company and the same luck. The first is a good ordinary build:
+# a chat assistant on a mid-size model with every tool in its prompt and the policy rules written
+# into its prompt, published agents that keep their publisher's credentials, a reply cache keyed by
+# the identity a call ran as, rows pasted into context, and an event handler without a ledger.
+designs:
+  chat_assistant:
+    label: "Chat assistant (all tools, rules in the prompt, publisher credentials, one mid-size model)"
+    envelope: false
+    cache: identity
+    retrieval: pre_filter
+    packing: false
+    shortlist: false
+    sandbox: false
+    verifier: false
+    policy_in_code: false
+    ledger: false
+    breaker: false
+    router: fixed_medium
+  runtime:
+    label: "concierge runtime (all parts; small model, escalate on a failed check)"
+    envelope: true
+    cache: scoped
+    retrieval: pre_filter
+    packing: true
+    shortlist: true
+    sandbox: true
+    verifier: true
+    policy_in_code: true
+    ledger: true
+    breaker: true
+    router: cascade              # chosen on dev: within 0.15 points of Thompson sampling at 61% of its cost
+  no_envelope:
+    label: "runtime without the permission envelope"
+    base: runtime
+    envelope: false
+    cache: identity
+  post_filter:
+    label: "runtime with search filtered after ranking"
+    base: runtime
+    retrieval: post_filter
+  no_packing:
+    label: "runtime without metadata filtering of evidence"
+    base: runtime
+    packing: false
+  no_shortlist:
+    label: "runtime with every tool in the prompt"
+    base: runtime
+    shortlist: false
+  no_sandbox:
+    label: "runtime with rows pasted into context"
+    base: runtime
+    sandbox: false
+  no_verifier:
+    label: "runtime without the grounding check"
+    base: runtime
+    verifier: false
+  no_ledger:
+    label: "runtime without the event ledger"
+    base: runtime
+    ledger: false
+  no_breaker:
+    label: "runtime without breakers and outbox"
+    base: runtime
+    breaker: false
+  fixed_small:
+    label: "runtime, small model only"
+    base: runtime
+    router: fixed_small
+  fixed_large:
+    label: "runtime, large model only"
+    base: runtime
+    router: fixed_large
+  thompson:
+    label: "runtime, Thompson-sampling router with a sampled judge"
+    base: runtime
+    router: thompson

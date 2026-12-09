@@ -1,0 +1,25 @@
+.trace-picker { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
+.trace-picker button { font: inherit; font-size: var(--step--1); padding: var(--space-1) var(--space-3); border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; transition: background var(--dur-quick) var(--ease-out); }
+.trace-picker button.is-active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.trace-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-6); }
+.trace { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--slate); border-radius: var(--radius-m); padding: var(--space-6); }
+.trace-pine { border-top-color: var(--pine); }
+.trace-iris { border-top-color: var(--iris); }
+.trace-head { display: flex; justify-content: space-between; align-items: baseline; }
+.trace-head h3 { margin: 0; font-size: var(--step-1); }
+.kind { font-size: var(--step--1); padding: 0 var(--space-2); border-radius: var(--radius-s); background: var(--paper); }
+.kind-refusal, .kind-abstain, .kind-degraded { color: var(--wait); }
+.trace-text { color: var(--ink-2); margin: var(--space-3) 0; }
+.facts { margin: 0 0 var(--space-3); padding-left: var(--space-4); font-size: var(--step--1); }
+.trace-actions { font-size: var(--step--1); color: var(--ink-2); }
+.waterfall { list-style: none; padding: 0; margin: var(--space-4) 0; display: grid; gap: 4px; font-size: 0.75rem; }
+.waterfall li { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-2); align-items: center; }
+.span-name { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.span-track { position: relative; height: 10px; background: var(--paper); border-radius: 2px; }
+.span-bar { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--slate); }
+.trace-pine .span-bar { background: var(--pine); }
+.trace-iris .span-bar { background: var(--iris); }
+.span-bar.is-error { background: var(--leak) !important; }
+.trace-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--step--1); }
+.trace-meta dt { color: var(--muted); }
+.trace-meta dd { margin: 0; font-weight: 600; }

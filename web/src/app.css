@@ -1,0 +1,4 @@
+.split-switch { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius-m); overflow: hidden; margin-bottom: var(--space-8); background: var(--surface); }
+.split-switch button { font: inherit; font-size: var(--step--1); padding: var(--space-2) var(--space-4); border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.split-switch button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.foot { margin-top: var(--space-16); font-size: var(--step--1); border-top: 1px solid var(--rule); padding-top: var(--space-4); }

@@ -1,0 +1,7 @@
+.event-grid { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m); font-size: var(--step--1); }
+.event-grid > span, .event-row > span { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--rule); }
+.event-row { display: contents; }
+.event-head { font-weight: 600; text-align: right; }
+.event-cell { text-align: right; }
+.event-cell.bad { color: var(--leak); font-weight: 600; }
+.event-cell.ok { color: var(--pine); }

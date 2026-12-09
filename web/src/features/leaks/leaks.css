@@ -1,0 +1,8 @@
+.leak-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.leak-list li { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-1) var(--space-4); align-items: center; font-size: var(--step--1); }
+.leak-list .num { grid-column: 2; color: var(--ink-2); }
+.leak-name { font-weight: 600; }
+.leak-track { display: flex; height: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
+.leak-cache { background: var(--leak); }
+.leak-fresh { background: repeating-linear-gradient(135deg, var(--leak) 0 3px, var(--leak-soft) 3px 6px); }
+.leak-zero .leak-name { color: var(--pine); }

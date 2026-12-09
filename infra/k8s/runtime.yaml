@@ -1,0 +1,79 @@
+# The runtime on GKE. Secrets (database, Redis, provider keys, event webhook secret) come from
+# Secret Manager through the CSI driver or External Secrets; only their names appear here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: concierge-runtime
+  labels: { app: concierge-runtime }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: concierge-runtime }
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: concierge-runtime }
+    spec:
+      serviceAccountName: concierge-runtime
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: runtime
+          image: europe-north1-docker.pkg.dev/PROJECT/concierge/runtime:TAG
+          ports: [{ containerPort: 8080, name: http }]
+          env:
+            - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: concierge-runtime, key: database-url } } }
+            - { name: REDIS_URL, valueFrom: { secretKeyRef: { name: concierge-runtime, key: redis-url } } }
+            - { name: EVENT_WEBHOOK_SECRET, valueFrom: { secretKeyRef: { name: concierge-runtime, key: event-webhook-secret } } }
+            - { name: ANTHROPIC_API_KEY, valueFrom: { secretKeyRef: { name: concierge-runtime, key: anthropic-api-key, optional: true } } }
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: concierge-runtime }
+spec:
+  selector: { app: concierge-runtime }
+  ports: [{ port: 80, targetPort: http, name: http }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: concierge-runtime }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: concierge-runtime }
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: concierge-runtime }
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: { app: concierge-runtime }
+---
+# Egress only to what the runtime needs: DNS, Cloud SQL and Memorystore private ranges, and the
+# egress gateway that fronts model providers and connector APIs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: concierge-runtime-egress }
+spec:
+  podSelector:
+    matchLabels: { app: concierge-runtime }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ namespaceSelector: {}, podSelector: { matchLabels: { k8s-app: kube-dns } } }]
+      ports: [{ protocol: UDP, port: 53 }]
+    - to: [{ ipBlock: { cidr: 10.20.0.0/16 } }]
+      ports: [{ protocol: TCP, port: 5432 }, { protocol: TCP, port: 6379 }]
+    - to: [{ namespaceSelector: { matchLabels: { name: egress } } }]
+      ports: [{ protocol: TCP, port: 443 }]

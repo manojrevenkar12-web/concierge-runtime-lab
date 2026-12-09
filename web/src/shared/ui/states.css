@@ -1,0 +1,9 @@
+.skeleton { display: grid; gap: var(--space-3); padding: var(--space-6) 0; }
+.skeleton-row { height: 14px; border-radius: var(--radius-s); background: linear-gradient(90deg, var(--rule), #e5ebe9, var(--rule)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.state { border-left: 3px solid var(--rule); padding: var(--space-4) var(--space-6); background: var(--surface); }
+.state-error { border-color: var(--leak); }
+.state-title { font-weight: 600; margin: 0 0 var(--space-1); }
+.state p { margin: 0 0 var(--space-3); }
+.state button { font: inherit; font-weight: 600; color: var(--surface); background: var(--ink); border: 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-s); cursor: pointer; }
+.state button:hover { background: var(--pine); }

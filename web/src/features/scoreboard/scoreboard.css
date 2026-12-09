@@ -1,0 +1,14 @@
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m); }
+.scoreboard { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+.scoreboard th, .scoreboard td { padding: var(--space-3) var(--space-4); text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.scoreboard thead th { font-weight: 600; color: var(--ink-2); }
+.scoreboard thead button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-bottom: 1px dotted var(--muted); }
+.scoreboard thead button.is-sorted { color: var(--pine); border-bottom-style: solid; }
+.scoreboard th[scope="row"] { text-align: left; font-weight: 500; }
+.scoreboard tr.is-runtime th[scope="row"] .design-name { font-weight: 700; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: var(--space-2); vertical-align: baseline; }
+.design-label { display: block; color: var(--muted); font-size: 0.75rem; white-space: normal; max-width: 34ch; margin-left: calc(10px + var(--space-2)); }
+.bar-cell { display: inline-flex; align-items: center; gap: var(--space-2); }
+.bar-cell .bar { display: inline-block; height: 6px; max-width: 90px; border-radius: 3px; }
+.scoreboard td.bad { color: var(--leak); font-weight: 600; }
+.scoreboard tbody tr:last-child th, .scoreboard tbody tr:last-child td { border-bottom: 0; }

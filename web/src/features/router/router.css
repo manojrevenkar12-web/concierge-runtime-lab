@@ -1,0 +1,11 @@
+.drift { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-6); }
+.drift-chart { display: flex; align-items: stretch; gap: 2px; height: 180px; }
+.drift-day { flex: 1; display: flex; flex-direction: column-reverse; position: relative; }
+.drift-day.is-drift::before { content: ""; position: absolute; left: -2px; top: -8px; bottom: 0; border-left: 2px dashed var(--leak); }
+.tier-small { background: var(--pine-soft); }
+.tier-medium { background: var(--pine); }
+.tier-large { background: var(--ink); }
+figcaption { display: flex; gap: var(--space-6); margin-top: var(--space-4); font-size: var(--step--1); color: var(--ink-2); }
+.legend { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend-chip { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.legend-chip.drift-mark { border-left: 2px dashed var(--leak); width: 2px; border-radius: 0; }

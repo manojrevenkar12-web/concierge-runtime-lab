@@ -1,0 +1,59 @@
+# Model tiers as the simulation sees them. Prices are illustrative list-price shapes per million
+# tokens (small, medium, large), not a quote from any vendor. The behaviour numbers are assumptions
+# of the simulated model, stated here so a reader can change them and see what moves.
+tiers:
+  small:
+    price_in: 1.0
+    price_out: 5.0
+    price_cached_in: 0.10
+    ttft_ms: 320
+    prefill_ms_per_1k: 22
+    decode_ms_per_token: 6
+    tool_base: 0.975          # picks the right tool when 8 are offered
+    tool_slope: 0.040         # loss per doubling of tools offered beyond 8 (natural log scale)
+    answer_acc: 0.955         # correct when the evidence is in context and the context is short
+    hallucinate: 0.55         # without the evidence, invents an answer instead of saying so
+    rows_k0: 55               # in-context arithmetic over k rows succeeds with exp(-k / rows_k0)
+    code_bug_rate: 0.10       # an analytics program has a bug (crash or silent)
+    code_fix_rate: 0.75       # fixes a crash after reading the sandbox error
+    long_ctx_t0: 6000         # quality starts to fall past this many input tokens
+    long_ctx_t1: 40000
+  medium:
+    price_in: 3.0
+    price_out: 15.0
+    price_cached_in: 0.30
+    ttft_ms: 520
+    prefill_ms_per_1k: 30
+    decode_ms_per_token: 11
+    tool_base: 0.985
+    tool_slope: 0.025
+    answer_acc: 0.975
+    hallucinate: 0.40
+    rows_k0: 150
+    code_bug_rate: 0.05
+    code_fix_rate: 0.85
+    long_ctx_t0: 12000
+    long_ctx_t1: 60000
+  large:
+    price_in: 15.0
+    price_out: 75.0
+    price_cached_in: 1.50
+    ttft_ms: 950
+    prefill_ms_per_1k: 45
+    decode_ms_per_token: 24
+    tool_base: 0.992
+    tool_slope: 0.012
+    answer_acc: 0.985
+    hallucinate: 0.30
+    rows_k0: 420
+    code_bug_rate: 0.03
+    code_fix_rate: 0.90
+    long_ctx_t0: 20000
+    long_ctx_t1: 90000
+
+# Model ids used by the live provider adapters (src/runtime/providers). Not used by the simulation;
+# set them to the models your accounts have.
+live:
+  anthropic: { small: claude-haiku-5-5, medium: claude-sonnet-5-5, large: claude-opus-5-5 }
+  openai: { small: gpt-4.1-mini, medium: gpt-4.1, large: o3 }
+  google: { small: gemini-2.5-flash-lite, medium: gemini-2.5-flash, large: gemini-2.5-pro }

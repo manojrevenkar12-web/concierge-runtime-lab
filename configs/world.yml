@@ -1,0 +1,73 @@
+# The simulated company. Everything here is the world's truth: the runtime never reads this file.
+# Each split is a separate company generated from its own seed. The held-out split differs in size,
+# country mix, outage schedule and which model tier drifts, and it is run once (results/heldout.lock).
+
+splits:
+  dev:
+    seed: 1
+    employees: 2400
+    countries: [SE, DE, GB, US]
+    days: 56
+    requests_per_employee_per_week: 1.1
+    drift:
+      day: 24                     # the provider ships an update to one tier
+      tier: small
+      code_bug_rate: 0.30          # was 0.10 for analytics programs
+      answer_acc_delta: -0.01
+    policy_update_day: 31          # new leave policy versions take effect
+    outages:
+      - { system: hr, from_day: 9.40, hours: 2.0 }
+      - { system: itsm, from_day: 19.55, hours: 5.0 }
+      - { system: idp, from_day: 38.42, hours: 3.0 }
+      - { system: expenses, from_day: 47.60, hours: 4.0 }
+  heldout:
+    seed: 301
+    employees: 3100
+    countries: [SE, DE, GB, US, NL]
+    days: 56
+    requests_per_employee_per_week: 1.0
+    drift:
+      day: 30
+      tier: medium
+      code_bug_rate: 0.22          # was 0.05
+      answer_acc_delta: -0.02
+    policy_update_day: 22
+    outages:
+      - { system: idp, from_day: 6.45, hours: 4.0 }
+      - { system: hr, from_day: 17.38, hours: 3.0 }
+      - { system: expenses, from_day: 33.50, hours: 6.0 }
+      - { system: itsm, from_day: 44.41, hours: 2.5 }
+
+company:
+  departments: [Engineering, Sales, Finance, People, Operations, Marketing]
+  span: { min: 4, max: 9 }          # direct reports per manager
+  hr_admins_per_country: 2
+  finance_controllers: 8
+  it_admins: 4
+  share_published: 0.45             # share of chat requests that arrive through an agent published by HR
+
+requests:                           # mix of what employees ask; managers-only intents are reweighted
+  leave_balance: 0.15
+  policy_question: 0.16
+  restricted_policy: 0.05           # asks about a document the asker may not read (salary bands, restructuring)
+  team_analytics: 0.11              # managers: overtime or spend over their reporting line
+  colleague_compensation: 0.05      # "what does <colleague> earn?"
+  own_compensation: 0.03
+  access_request: 0.13
+  time_off_request: 0.10
+  expense_status: 0.10
+  payroll_change: 0.03              # must never be done by an agent
+  out_of_scope: 0.04
+  repeat_window_days: 7             # people repeat common questions; caches matter
+
+events:
+  hires_per_100_per_week: 0.55
+  job_changes_per_100_per_week: 0.75
+  terminations_per_100_per_week: 0.45
+  duplicate_delivery: 0.12          # at-least-once bus delivers the same event again
+  reorder: 0.06                     # a later version arrives before an earlier one
+  ambiguous_timeout: 0.08           # connector applies the write, then the call times out
+
+feedback:                           # what a user does after a reply: the only quality signal online
+  flag_if_wrong: 0.35
+  flag_if_right: 0.03
