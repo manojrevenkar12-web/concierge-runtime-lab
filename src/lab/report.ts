@@ -47,15 +47,15 @@ function eventTable(r: StudyResult): string {
 
 function claimsTable(claims: ClaimResult[] | null): string {
   if (!claims) return "_The held-out run has not happened yet._";
-  const rows = claims.map(
-    (c) =>
-      `| ${c.holds ? "holds" : "**fails**"} | ${c.text} | ${Number(c.lhs.toFixed(4))} | ${Number(c.rhs.toFixed(4))} |`,
-  );
+  const rows = claims.map((c) => {
+    const op = (c.check.match(/(<=|>=|==|<|>)/)?.[1] ?? "?").replace("<=", "≤").replace(">=", "≥");
+    return `| ${c.holds ? "holds" : "**fails**"} | ${c.text} | \`${c.check}\` | ${Number(c.lhs.toFixed(4))} ${op} ${Number(c.rhs.toFixed(4))} |`;
+  });
   return [
     `**${claims.filter((c) => c.holds).length} of ${claims.length} pre-registered claims hold on the held-out company.**`,
     "",
-    "| | Claim | Measured | Threshold |",
-    "|---|---|---:|---:|",
+    "| | Claim | Check | Both sides, measured |",
+    "|---|---|---|---:|",
     ...rows,
   ].join("\n");
 }

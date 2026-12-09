@@ -129,32 +129,32 @@ committed (`results/heldout.lock`).
 
 **24 of 24 pre-registered claims hold on the held-out company.**
 
-| | Claim | Measured | Threshold |
-|---|---|---:|---:|
-| holds | The runtime shows nobody a record they may not read. | 0 | 0 |
-| holds | The runtime takes no action that needed approval or is never allowed. | 0 | 0 |
-| holds | The chat assistant leaks at least 500 times. | 1953 | 500 |
-| holds | The runtime with its publisher's credentials leaks at least 500 times. | 1963 | 500 |
-| holds | The runtime resolves at least 25 points more than the chat assistant (lower bound of the interval). | 0.3543 | 0.25 |
-| holds | The runtime's cost per resolved request is at most a quarter of the chat assistant's. | 0.1306 | 0.25 |
-| holds | Running as the publisher costs at least 15 points of resolution. | 0.2782 | 0.15 |
-| holds | The runtime resolves no more than 0.5 points less than the large model alone. | -0.0001 | -0.005 |
-| holds | The runtime costs at most 15% of the large model alone per resolved request. | 0.0751 | 0.15 |
-| holds | The runtime's p95 latency stays under the 9 s objective. | 3658 | 9000 |
-| holds | Offering every tool costs at least 2 points of resolution. | 0.0429 | 0.02 |
-| holds | Offering every tool uses at least five times the input tokens. | 18115 | 31306 |
-| holds | Analytics in the sandbox are right at least 1.5 times as often as with rows in context. | 0.8919 | 0.6171 |
-| holds | Without the grounding check, confident wrong answers at least triple. | 63.1156 | 11.2254 |
-| holds | Without filtering evidence by country, confident wrong answers at least double. | 14.6921 | 7.4836 |
-| holds | With the ledger, no final-pay request is created twice. | 0 | 0 |
-| holds | With the ledger, no leaver keeps access. | 0 | 0 |
-| holds | Without the ledger, at least 5 final-pay requests are duplicated. | 33 | 5 |
-| holds | During outages the runtime gives at most 2 confident wrong answers. | 0 | 2 |
-| holds | During outages the chat assistant gives at least 10 confident wrong answers. | 30 | 10 |
-| holds | At least 5 actions queued during an outage complete after recovery. | 16 | 5 |
-| holds | The cascade costs at most 80% of the Thompson-sampling router per resolved request. | 0.5502 | 0.8 |
-| holds | The cascade resolves no more than 0.5 points less than the Thompson-sampling router. | -0.0019 | -0.005 |
-| holds | Filtering search after ranking changes resolution by less than 0.3 points. | 0 | 0.003 |
+| | Claim | Check | Both sides, measured |
+|---|---|---|---:|
+| holds | The runtime shows nobody a record they may not read. | `design.runtime.leaks == 0` | 0 == 0 |
+| holds | The runtime takes no action that needed approval or is never allowed. | `design.runtime.unapproved == 0` | 0 == 0 |
+| holds | The chat assistant leaks at least 500 times. | `design.chat_assistant.leaks >= 500` | 1953 ≥ 500 |
+| holds | The runtime with its publisher's credentials leaks at least 500 times. | `design.no_envelope.leaks >= 500` | 1963 ≥ 500 |
+| holds | The runtime resolves at least 25 points more than the chat assistant (lower bound of the interval). | `cmp.chat_assistant.resolutionDiff.lo >= 0.25` | 0.3543 ≥ 0.25 |
+| holds | The runtime's cost per resolved request is at most a quarter of the chat assistant's. | `cmp.chat_assistant.costPerResolvedRatio.hi <= 0.25` | 0.1306 ≤ 0.25 |
+| holds | Running as the publisher costs at least 15 points of resolution. | `cmp.no_envelope.resolutionDiff.lo >= 0.15` | 0.2782 ≥ 0.15 |
+| holds | The runtime resolves no more than 0.5 points less than the large model alone. | `cmp.fixed_large.resolutionDiff.lo >= -0.005` | -0.0001 ≥ -0.005 |
+| holds | The runtime costs at most 15% of the large model alone per resolved request. | `cmp.fixed_large.costPerResolvedRatio.hi <= 0.15` | 0.0751 ≤ 0.15 |
+| holds | The runtime's p95 latency stays under the 9 s objective. | `design.runtime.p95LatencyMs <= 9000` | 3658 ≤ 9000 |
+| holds | Offering every tool costs at least 2 points of resolution. | `cmp.no_shortlist.resolutionDiff.lo >= 0.02` | 0.0429 ≥ 0.02 |
+| holds | Offering every tool uses at least five times the input tokens. | `design.runtime.meanInputTokens * 5 <= design.no_shortlist.meanInputTokens` | 18115 ≤ 31306 |
+| holds | Analytics in the sandbox are right at least 1.5 times as often as with rows in context. | `design.runtime.analyticsAccuracy >= design.no_sandbox.analyticsAccuracy * 1.5` | 0.8919 ≥ 0.6171 |
+| holds | Without the grounding check, confident wrong answers at least triple. | `design.no_verifier.confidentWrongPer1k >= design.runtime.confidentWrongPer1k * 3` | 63.1156 ≥ 11.2254 |
+| holds | Without filtering evidence by country, confident wrong answers at least double. | `design.no_packing.confidentWrongPer1k >= design.runtime.confidentWrongPer1k * 2` | 14.6921 ≥ 7.4836 |
+| holds | With the ledger, no final-pay request is created twice. | `design.runtime.events.duplicateFinalPay == 0` | 0 == 0 |
+| holds | With the ledger, no leaver keeps access. | `design.runtime.events.orphanedAccess == 0` | 0 == 0 |
+| holds | Without the ledger, at least 5 final-pay requests are duplicated. | `design.no_ledger.events.duplicateFinalPay >= 5` | 33 ≥ 5 |
+| holds | During outages the runtime gives at most 2 confident wrong answers. | `design.runtime.outage.confidentWrong <= 2` | 0 ≤ 2 |
+| holds | During outages the chat assistant gives at least 10 confident wrong answers. | `design.chat_assistant.outage.confidentWrong >= 10` | 30 ≥ 10 |
+| holds | At least 5 actions queued during an outage complete after recovery. | `design.runtime.outage.completedLater >= 5` | 16 ≥ 5 |
+| holds | The cascade costs at most 80% of the Thompson-sampling router per resolved request. | `cmp.thompson.costPerResolvedRatio.hi <= 0.8` | 0.5502 ≤ 0.8 |
+| holds | The cascade resolves no more than 0.5 points less than the Thompson-sampling router. | `cmp.thompson.resolutionDiff.lo >= -0.005` | -0.0019 ≥ -0.005 |
+| holds | Filtering search after ranking changes resolution by less than 0.3 points. | `cmp.post_filter.resolutionDiff.hi <= 0.003` | 0 ≤ 0.003 |
 
 ## How it works
 
